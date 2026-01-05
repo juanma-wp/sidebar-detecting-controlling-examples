@@ -21,12 +21,21 @@ const getHandbookCommandsAlt = () => function useHandbookCommandsAlt({ search: s
     }
 
     console.log("returning command");
-    return [{
-      name: "sidebar-log/handbook-search-alt",
-      label: __(`!b ${query} - Search Block Editor Handbook`, "sidebar-log"),
-      icon: search,
-      callback: () => window.open(`https://developer.wordpress.org/block-editor/?s=${encodeURIComponent(query)}`, "_blank"),
-    }];
+    return [
+      {
+        name: "sidebar-log/handbook-search-alt",
+        label: __(`Search Block Editor Handbook: ${query}`, "sidebar-log"),
+        icon: search,
+        searchLabel: `!b ${query}`,
+        callback: () =>
+          window.open(
+            `https://developer.wordpress.org/block-editor/?s=${encodeURIComponent(
+              query
+            )}`,
+            "_blank"
+          ),
+      },
+    ];
   }, [searchTerm]);
 
   console.log("commands array length:", commands.length);
