@@ -1,0 +1,21 @@
+{
+  "name": "complementary-area-toggle-demo",
+  "version": "1.0.0",
+  "description": "Demo plugin showing how to use ComplementaryAreaToggle",
+  "scripts": {
+    "build": "wp-scripts build",
+    "start": "wp-scripts start"
+  },
+  "keywords": [
+    "wordpress",
+    "gutenberg",
+    "complementary-area"
+  ],
+  "devDependencies": {
+    "@wordpress/scripts": "^27.0.0"
+  },
+  "dependencies": {
+    "@wordpress/icons": "^11.4.0",
+    "@wordpress/interface": "^9.22.0"
+  }
+}
