@@ -1,7 +1,7 @@
 import { useCommandLoader } from "@wordpress/commands";
 import { __ } from "@wordpress/i18n";
 import { useMemo } from "@wordpress/element";
-import { search } from "@wordpress/icons";
+import { search, tip } from "@wordpress/icons";
 
 const HANDBOOKS = [
   {
@@ -29,7 +29,7 @@ const HANDBOOKS = [
 const getHandbookCommandsSearch = () =>
   function useHandbookCommandsSearch({ search: searchTerm }) {
     const commands = useMemo(() => {
-      if (!searchTerm) {
+      if (!searchTerm || searchTerm.length < 3) {
         return [];
       }
 
@@ -37,31 +37,55 @@ const getHandbookCommandsSearch = () =>
         searchTerm.endsWith(` ${handbook.prefix}`)
       );
 
-      if (matchedHandbooks.length === 0) {
+      // Show actual search commands when a shortcut is matched
+      if (matchedHandbooks.length > 0) {
+        return matchedHandbooks.flatMap((handbook) => {
+          const query = searchTerm.slice(0, -(handbook.prefix.length + 1)).trim();
+
+          if (!query) {
+            return [];
+          }
+
+          return [
+            {
+              name: `sidebar-log/handbook-search-${handbook.prefix}`,
+              label: __(
+                `Search ${handbook.name} Handbook: \"${query}\"`,
+                "sidebar-log"
+              ),
+              icon: search,
+              searchLabel: `${query} ${handbook.prefix}`,
+              callback: () =>
+                window.open(
+                  `${handbook.url}?s=${encodeURIComponent(query)}`,
+                  "_blank"
+                ),
+            },
+          ];
+        });
+      }
+
+      // Show hint commands only for relevant handbooks
+      const relevantHandbooks = HANDBOOKS.filter((handbook) =>
+        handbook.name.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+
+      // If no relevant handbooks, don't show any hints
+      if (relevantHandbooks.length === 0) {
         return [];
       }
 
-      return matchedHandbooks.flatMap((handbook) => {
-        const query = searchTerm.slice(0, -(handbook.prefix.length + 1)).trim();
-
-        if (!query) {
-          return [];
-        }
-
-        return [
-          {
-            name: `sidebar-log/handbook-search-${handbook.prefix}`,
-            label: __(`Search ${handbook.name} Handbook: ${query}`, "sidebar-log"),
-            icon: search,
-            searchLabel: `${query} ${handbook.prefix}`,
-            callback: () =>
-              window.open(
-                `${handbook.url}?s=${encodeURIComponent(query)}`,
-                "_blank"
-              ),
-          },
-        ];
-      });
+      // Show hints only for relevant handbooks
+      return relevantHandbooks.map((handbook) => ({
+        name: `sidebar-log/handbook-hint-${handbook.prefix}`,
+        label: __(
+          `Add \"${handbook.prefix}\" to search \"${searchTerm}\" on the ${handbook.name} Handbook`,
+          "sidebar-log"
+        ),
+        icon: tip,
+        searchLabel: searchTerm,
+        callback: () => {},
+      }));
     }, [searchTerm]);
 
     return { commands, isLoading: false };
