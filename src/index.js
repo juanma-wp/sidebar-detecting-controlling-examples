@@ -6,13 +6,16 @@ import OpenCloseDocumentSidebar from './components/OpenCloseDocumentSidebar';
 import OpenCloseDocumentSidebarAlt from './components/OpenCloseDocumentSidebarAlt';
 import SearchBlockEditorHandbook from './components/SearchBlockEditorHandbook';
 import SearchBlockEditorHandbookAlt from './components/SearchBlockEditorHandbookAlt';
+import SearchHandbooks from './components/SearchHandbooks';
+
 const SidebarCommands = () => {
   return (
     <>
     <OpenCloseDocumentSidebar />
     <OpenCloseDocumentSidebarAlt />
     {/* <SearchBlockEditorHandbook /> */}
-    <SearchBlockEditorHandbookAlt />
+    {/* <SearchBlockEditorHandbookAlt /> */}
+    <SearchHandbooks />
     </>
   );
 };
