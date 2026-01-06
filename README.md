@@ -2,6 +2,8 @@
 
 A WordPress plugin demonstrating advanced sidebar and UI control techniques in the WordPress block editor using the `@wordpress/interface`, `@wordpress/commands`, and `@wordpress/editor` packages.
 
+**📖 These examples are referenced in the blog post:** [Detecting and controlling sidebars in the Block Editor](https://juanma.codes/2026/01/04/detecting-and-controlling-sidebars-in-the-block-editor/)
+
 ## What This Demo Shows
 
 This plugin provides multiple practical examples of:
