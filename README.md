@@ -1,18 +1,29 @@
 # Complementary Area Toggle Demo
 
-A WordPress plugin demonstrating how to use `ComplementaryAreaToggle` from the `@wordpress/interface` package.
+A WordPress plugin demonstrating advanced sidebar and UI control techniques in the WordPress block editor using the `@wordpress/interface`, `@wordpress/commands`, and `@wordpress/editor` packages.
 
 ## What This Demo Shows
 
-- ✅ How to create a custom complementary area toggle button using `@wordpress/interface` store
-- ✅ Custom sidebar registration using `PluginSidebar`
-- ✅ Real-time sidebar state tracking with `getActiveComplementaryArea()`
-- ✅ Toggle functionality with `enableComplementaryArea()` and `disableComplementaryArea()`
-- ✅ Interactive demo with visual feedback showing when the sidebar is active/inactive
+This plugin provides multiple practical examples of:
 
-## Important Note
+- ✅ **Sidebar Control**: Open/close document and block sidebars programmatically
+- ✅ **Custom Commands**: Add custom commands to the WordPress command palette (Cmd+K / Ctrl+K)
+- ✅ **Dynamic Commands**: Commands that change behavior based on UI state
+- ✅ **Smart Sidebar Logic**: Context-aware sidebar toggling based on block selection
+- ✅ **Panel Control**: Open specific panels within sidebars
+- ✅ **Inserter Control**: Toggle and open specific tabs in the block inserter
+- ✅ **Custom Plugin Sidebar**: Create and control custom sidebars with commands
 
-`ComplementaryAreaToggle` is not directly exported from `@wordpress/interface` in current WordPress versions. This demo shows how to build the equivalent functionality using the interface store's methods directly.
+## Included Examples
+
+1. **OpenCloseDocumentSidebar** - Basic sidebar commands using `useCommand`
+2. **OpenCloseDocumentSidebarAlt** - Alternative approach using `useCommandLoader`
+3. **OpenCloseDocumentSidebarAlt2** - Another variant of sidebar control
+4. **SmartSidebar** - Context-aware sidebar that opens block/document sidebar based on selection
+5. **CustomPluginSidebar** - Custom sidebar with command palette integration
+6. **OpenSpecificPanel** - Open specific panels (e.g., Categories) within sidebars
+7. **ToggleInserter** - Control the block inserter programmatically
+8. **OpenInserterTabs** - Open specific tabs (Patterns, Media) in the block inserter
 
 ## Installation
 
@@ -25,74 +36,139 @@ A WordPress plugin demonstrating how to use `ComplementaryAreaToggle` from the `
 
 After activation:
 1. Go to the post editor (or page editor)
-2. Open the **Document Settings** panel in the right sidebar (gear icon button at top right)
-3. Look for the "Complementary Area Toggle Demo" panel
-4. Click the "Toggle Demo Sidebar" button to open/close the custom sidebar
-5. Notice the sidebar shows its active/inactive state in real-time
-6. The custom sidebar includes documentation about how the toggle works
+2. Press **Cmd+K** (Mac) or **Ctrl+K** (Windows/Linux) to open the command palette
+3. You'll see several new custom commands available:
+   - **Open/Close Document Sidebar** - Opens or closes the settings sidebar
+   - **Open/Close (smart) Sidebar** - Smart toggle based on block selection context
+   - **Open/Close Custom Sidebar** - Your custom plugin sidebar
+   - **Open/Close (specific) Categories Panel** - Directly open the Categories panel
+   - **Open/Close Block Inserter** - Toggle the block inserter
+   - **Open (specific) Patterns/Media Tab** - Open specific inserter tabs
+4. Type to search and select any command to see it in action
+5. The custom sidebar is also accessible from the three-dot menu (⋮) in the sidebar
 
 ## How It Works
 
-### Custom Toggle Button Implementation
+### Core Concepts
 
-Since `ComplementaryAreaToggle` is not directly exported from `@wordpress/interface`, this demo creates a custom toggle button using the interface store's methods:
+This plugin demonstrates several key WordPress editor APIs:
 
-**Required Parameters:**
-- `scope` - The editor scope (e.g., `'core/edit-post'`, `'core/edit-site'`)
-- `identifier` - Unique ID for the complementary area (format: `'plugin-name/area-name'`)
-- `icon` - Icon to display on the button
-- `label` - Accessible label for screen readers
+#### 1. Interface Store (`@wordpress/interface`)
 
-**Store Methods Used:**
-- `enableComplementaryArea(scope, identifier)` - Opens the specified sidebar
-- `disableComplementaryArea(scope)` - Closes the current sidebar
-- `getActiveComplementaryArea(scope)` - Returns the active sidebar identifier
-
-### Implementation Details
-
-This demo showcases:
-
-1. **Custom Toggle Button**: The `CustomToggleButton` component demonstrates how to build toggle functionality from scratch
-2. **Interface Store Integration**: Uses `useDispatch` and `useSelect` to interact with `@wordpress/interface` store
-3. **State Tracking**: Real-time tracking of sidebar state with `getActiveComplementaryArea()`
-4. **Document Settings Panel**: Renders the toggle button in `PluginDocumentSettingPanel` for easy access
-5. **Proper Scope & Identifier**: Uses `'core/edit-post'` scope with identifier `'complementary-area-toggle-demo/demo-sidebar'`
-
-### Code Example
+Controls complementary areas (sidebars) in the editor:
 
 ```javascript
-import { useSelect, useDispatch } from '@wordpress/data';
 import { store as interfaceStore } from '@wordpress/interface';
-import { Button } from '@wordpress/components';
+import { useSelect, useDispatch } from '@wordpress/data';
 
-const CustomToggleButton = ({ scope, identifier, icon, label }) => {
-    const { enableComplementaryArea, disableComplementaryArea } = useDispatch(interfaceStore);
+const { enableComplementaryArea, disableComplementaryArea } = useDispatch(interfaceStore);
 
-    const isActive = useSelect((select) => {
-        const activeArea = select(interfaceStore).getActiveComplementaryArea(scope);
-        return activeArea === identifier;
-    }, [scope, identifier]);
+// Check which sidebar is active
+const activeSidebar = useSelect((select) =>
+  select(interfaceStore).getActiveComplementaryArea('core')
+);
 
-    const handleToggle = () => {
-        if (isActive) {
-            disableComplementaryArea(scope);
-        } else {
-            enableComplementaryArea(scope, identifier);
-        }
-    };
+// Open a specific sidebar
+enableComplementaryArea('core', 'edit-post/document');
 
-    return (
-        <Button
-            icon={icon}
-            onClick={handleToggle}
-            isPressed={isActive}
-            aria-label={label}
-        >
-            {label}
-        </Button>
-    );
-};
+// Close any sidebar
+disableComplementaryArea('core');
 ```
+
+#### 2. Command Palette (`@wordpress/commands`)
+
+Add custom commands accessible via Cmd+K:
+
+**Using `useCommand` (simpler approach):**
+
+```javascript
+import { useCommand } from '@wordpress/commands';
+
+useCommand({
+  name: 'my-plugin/toggle-sidebar',
+  label: 'Toggle My Sidebar',
+  icon: cog,
+  callback: () => {
+    // Your logic here
+  },
+  disabled: false, // Optional: disable based on state
+});
+```
+
+**Using `useCommandLoader` (dynamic commands):**
+
+```javascript
+import { useCommandLoader } from '@wordpress/commands';
+
+const getSidebarCommands = () => function useSidebarCommands() {
+  const commands = useMemo(() => {
+    // Return array of commands based on current state
+    return [{ name: 'cmd-1', label: 'Command 1', callback: () => {} }];
+  }, [dependencies]);
+
+  return { commands, isLoading: false };
+};
+
+useCommandLoader({
+  name: 'my-plugin/commands',
+  hook: getSidebarCommands(),
+});
+```
+
+#### 3. Edit Post Store (`@wordpress/edit-post`)
+
+Controls panels and UI elements within the post editor:
+
+```javascript
+import { useDispatch, useSelect } from '@wordpress/data';
+
+const { openGeneralSidebar, toggleEditorPanelOpened } = useDispatch('core/edit-post');
+
+// Check if a specific panel is open
+const isPanelOpen = useSelect((select) =>
+  select('core/edit-post').isEditorPanelOpened('taxonomy-panel-category')
+);
+
+// Open a specific panel
+openGeneralSidebar('edit-post/document');
+toggleEditorPanelOpened('taxonomy-panel-category');
+```
+
+#### 4. Editor Store (`@wordpress/editor`)
+
+Controls the block inserter:
+
+```javascript
+import { useDispatch } from '@wordpress/data';
+
+const { setIsInserterOpened } = useDispatch('core/editor');
+
+// Open inserter with specific tab
+setIsInserterOpened({ tab: 'patterns' });
+setIsInserterOpened({ tab: 'media' });
+
+// Toggle inserter
+setIsInserterOpened(!isInserterOpen);
+```
+
+### Example Implementations
+
+#### Smart Sidebar
+
+The [SmartSidebar.js](src/components/SmartSidebar.js) component demonstrates context-aware behavior:
+
+- Detects if a block is selected
+- Opens the Block sidebar if a block is selected
+- Opens the Document sidebar if no block is selected
+- Single command that intelligently chooses the right sidebar
+
+#### Dynamic Commands
+
+[OpenCloseDocumentSidebarAlt.js](src/components/OpenCloseDocumentSidebarAlt.js) shows how to create commands that change based on state:
+
+- Shows "Open Document Sidebar" when closed
+- Shows "Close Document Sidebar" when open
+- Commands update dynamically using `useCommandLoader`
 
 ## Development
 
@@ -104,8 +180,32 @@ npm run start
 npm run build
 ```
 
-## Files
+## File Structure
 
-- `complementary-area-toggle-demo.php` - Main plugin file
-- `src/index.js` - React component with sidebar and toggle
-- `package.json` - Build configuration
+```
+complementary-area-toggle-demo/
+├── complementary-area-toggle-demo.php    # Main plugin file
+├── package.json                           # Build configuration
+├── src/
+│   ├── index.js                          # Plugin registration
+│   └── components/
+│       ├── OpenCloseDocumentSidebar.js   # Basic sidebar commands
+│       ├── OpenCloseDocumentSidebarAlt.js # useCommandLoader example
+│       ├── OpenCloseDocumentSidebarAlt2.js # Alternative variant
+│       ├── SmartSidebar.js               # Context-aware sidebar
+│       ├── CustomPluginSidebar.js        # Custom sidebar with commands
+│       ├── OpenSpecificPanel.js          # Panel control example
+│       ├── ToggleInserter.js             # Inserter control
+│       └── OpenInserterTabs.js           # Inserter tab control
+└── build/                                 # Compiled JavaScript (generated)
+```
+
+## Key Packages Used
+
+- `@wordpress/interface` - Sidebar/complementary area control
+- `@wordpress/commands` - Command palette integration
+- `@wordpress/edit-post` - Post editor UI control
+- `@wordpress/editor` - Block inserter control
+- `@wordpress/data` - State management (useSelect, useDispatch)
+- `@wordpress/plugins` - Plugin registration
+- `@wordpress/components` - UI components
