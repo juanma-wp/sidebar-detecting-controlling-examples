@@ -8,20 +8,20 @@
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
-    exit;
+	exit;
 }
 
 /**
  * Enqueue the editor scripts and styles
  */
 function catd_enqueue_editor_assets() {
-    $asset_file = include plugin_dir_path( __FILE__ ) . 'build/index.asset.php';
+	$asset_file = include plugin_dir_path( __FILE__ ) . 'build/index.asset.php';
 
-    wp_enqueue_script(
-        'complementary-area-toggle-demo',
-        plugins_url( 'build/index.js', __FILE__ ),
-        $asset_file['dependencies'],
-        $asset_file['version']
-    );
+	wp_enqueue_script(
+		'complementary-area-toggle-demo',
+		plugins_url( 'build/index.js', __FILE__ ),
+		$asset_file['dependencies'],
+		$asset_file['version']
+	);
 }
 add_action( 'enqueue_block_editor_assets', 'catd_enqueue_editor_assets' );

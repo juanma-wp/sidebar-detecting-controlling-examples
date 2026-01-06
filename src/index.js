@@ -9,6 +9,10 @@ import SearchBlockEditorHandbook from './components/SearchBlockEditorHandbook';
 import SearchBlockEditorHandbookAlt from './components/SearchBlockEditorHandbookAlt';
 import SearchHandbooks from './components/SearchHandbooks';
 import SmartSidebar from './components/SmartSidebar';
+import CustomPluginSidebar from "./components/CustomPluginSidebar";
+import OpenSpecificPanel from './components/OpenSpecificPanel';
+import ToggleInserter from './components/ToggleInserter';
+import OpenInserterTabs from './components/OpenInserterTabs';
 
 const SidebarCommands = () => {
   return (
@@ -20,10 +24,17 @@ const SidebarCommands = () => {
     {/* <SearchBlockEditorHandbookAlt /> */}
     <SearchHandbooks />
     <SmartSidebar />
+    <OpenSpecificPanel />
+    <ToggleInserter />
+    <OpenInserterTabs />
     </>
   );
 };
 // Register the plugin with sidebar commands
 registerPlugin("sidebar-commands", {
   render: SidebarCommands
+});
+
+registerPlugin("complementary-area-toggle-demo", {
+  render: CustomPluginSidebar,
 });
